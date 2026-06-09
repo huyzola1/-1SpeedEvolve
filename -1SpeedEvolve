@@ -1,0 +1,151 @@
+local lib = loadstring(game:HttpGet("https://raw.githubusercontent.com/bloodball/-back-ups-for-libs/main/bacon"))()
+local version, changelog = lib:GetInfo()
+local window = lib:CreateWindow("hihiHUB|+1SpeedEvolve")
+
+local label = lib:CreateLabel(window, "version 1")
+local plrs = game:GetService("Players")
+local lplr = plrs.LocalPlayer
+local lplrData = lplr["leaderstats"]
+
+local function GetHRP()
+    local char = lplr.Character or lplr.CharacterAdded:Wait()
+    return char:WaitForChild("HumanoidRootPart")
+end
+
+
+print([[
+
+
+╔══════════════════════╗
+         hihiHUB       
+       +1 Speed Evolve     
+╚══════════════════════╝
+]])
+
+local Config  = {
+    AutoEvolve = false,
+    AutoGetWin = false,
+    AutoTrain = false,
+    AutoSpeed = false,
+    AutoStepUpgrade = false,
+    AutoRebirth = false,
+}
+
+
+local function DoAutoEvolve()
+    if Config.AutoEvolve == false then return end
+    function getNil(name,class) for _,v in pairs(getnilinstances())do if v.ClassName==class and v.Name==name then return v;end end end
+
+    local args = {
+        [1] = {
+            ["Action"] = "Evolve"
+        }
+    }
+    game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.EvolutionRemoteEvent:FireServer(unpack(args))
+end
+
+local function GetBestWin()
+    local BiggestValue = 0
+    local BiggestModel
+
+    for _, win in ipairs(workspace.Wins:GetChildren()) do
+        local value = tonumber(win.Name)
+
+        if value and value > BiggestValue then
+            BiggestValue = value
+            BiggestModel = win
+        end
+    end
+
+    return BiggestModel
+end
+
+local function UpStep()
+    if Config.AutoStepUpgrade == false then return end
+    local StepButtons = workspace.UpgradeButtons
+
+    for i, stepPaddjd in pairs(StepButtons:GetChildren()) do
+        if stepPaddjd:IsA("Model") then 
+            GetHRP().CFrame = stepPaddjd:GetPivot() + Vector3.new(0,1,0)
+            task.wait(.3)
+        end
+    end
+end
+
+local function Train()
+    local playerRebirth = lplrData.Rebirths.Value
+
+    for _, treadmill in ipairs(workspace.Treadmills:GetChildren()) do
+        if treadmill.Name == "Rebirth"..tostring(playerRebirth) then 
+            GetHRP().CFrame = treadmill:GetPivot()
+        end
+    end
+
+     if playerRebirth < 1 then 
+            GetHRP().CFrame = game.Workspace.Treadmills.Basic:GetPivot()
+    end
+
+
+end
+
+local AutoEvolve = lib:CreateToggle(window, "AutoEvolve", false, function(toggleState)
+    Config.AutoEvolve = not Config.AutoEvolve
+    while Config.AutoEvolve and game:GetService('RunService').Heartbeat:Wait() do
+        DoAutoEvolve()
+    end
+end)
+
+
+local AutoGetWin = lib:CreateToggle(window, "AutoGetWin", false, function(toggleState)
+    Config.AutoGetWin = not Config.AutoGetWin
+    while Config.AutoGetWin and Config and game:GetService('RunService').Heartbeat:Wait() do
+
+        Config.AutoTrain = false
+        local Win = GetBestWin()
+
+        if Win then
+            GetHRP().CFrame = Win:GetPivot() + Vector3.new(0,1,0)
+            task.wait()
+        end
+    end
+end)
+
+
+
+lib:CreateToggle(window, "AutoTrain", false, function()
+    Config.AutoTrain = not Config.AutoTrain
+    while Config.AutoTrain and game:GetService("RunService").Heartbeat:Wait() do
+        
+        Config.AutoGetWin = false
+        Train()
+        task.wait(120)
+        UpStep()
+    end
+end)
+
+
+
+lib:CreateToggle(window, "AutoStepUpgrade", false, function()
+    Config.AutoStepUpgrade = not Config.AutoStepUpgrade
+    while Config.AutoStepUpgrade and game:GetService("RunService").Heartbeat:Wait() do  
+    end
+end)
+
+
+
+
+
+lib:CreateToggle(window, "AutoSpeed", false, function()
+    Config.AutoSpeed = not Config.AutoSpeed
+    while Config.AutoSpeed and game:GetService("RunService").Heartbeat:Wait() do  
+        game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.AddSpeedRemoteEvent:FireServer()
+    end
+end)
+
+
+lib:CreateToggle(window, "AutoRebirth", false, function()
+    Config.AutoRebirth = not Config.AutoRebirth
+    while Config.AutoRebirth and game:GetService("RunService").Heartbeat:Wait() do  
+       game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.RebirthRemoteEvent:FireServer()
+    end
+end)
