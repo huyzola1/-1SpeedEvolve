@@ -2,7 +2,10 @@ local lib = loadstring(game:HttpGet("https://raw.githubusercontent.com/bloodball
 local version, changelog = lib:GetInfo()
 local window = lib:CreateWindow("hihiHUB|+1SpeedEvolve")
 
+
 local label = lib:CreateLabel(window, "version 1")
+local label2 = lib:CreateLabel(window, "Youtube: CheeseBurger")
+
 local plrs = game:GetService("Players")
 local lplr = plrs.LocalPlayer
 local lplrData = lplr["leaderstats"]
@@ -149,3 +152,4 @@ lib:CreateToggle(window, "AutoRebirth", false, function()
        game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.RebirthRemoteEvent:FireServer()
     end
 end)
+
